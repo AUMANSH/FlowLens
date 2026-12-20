@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Reproduce a real Penn–Fudan pedestrian detection run and compare it to the original annotation.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Dataset & results | FlowLens</title>
+<link rel="stylesheet" href="./style.css?release=frame-fit"><link rel="stylesheet" href="./pages.css?release=1">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="shell mast"><a class="brand" href="./index.html"><b aria-hidden="true">◉</b> FlowLens</a><nav aria-label="Main navigation"><a href="./index.html">Overview</a><a href="./demo.html">Live workspace</a><a href="./evidence.html" aria-current="page">Dataset & results</a><a href="./guide.html">Run it step by step</a><a href="./method.html">How it works</a></nav></div></header>
+<main id="main" class="shell story">
+<section class="pageIntro"><p class="eyebrow">REAL DATA / REPRODUCIBLE RECORD</p><h1>See the evidence.</h1><p class="lede">The verification run used a real street scene from a research dataset, not a generated or preloaded example.</p></section>
+<section class="evidenceGrid">
+<article class="card pad"><p class="eyebrow">01 / SOURCE</p><h2>Penn–Fudan pedestrian dataset</h2><p>Campus and street photographs with human annotations. The original dataset page documents 170 images and links the archive, sample images and related publication.</p>
+<div class="links"><a class="buttonLink" href="https://www.cis.upenn.edu/~jshi/ped_html/">Official dataset page ↗</a><a class="cta" href="https://www.cis.upenn.edu/~jshi/ped_html/PennFudanPed.zip">Get the original archive ↗</a></div>
+<p class="caption">The source lists a download of about 51 MB. FlowLens does not rehost the dataset.</p></article>
+<article class="card pad"><p class="eyebrow">02 / OBSERVED RUN</p><h2>Two people detected</h2><dl class="results"><div><dt>Human annotation</dt><dd>2</dd></div><div><dt>FlowLens output</dt><dd>2</dd></div><div><dt>Confidence cutoff</dt><dd>55%</dd></div></dl>
+<p class="caption">One matched count, not a measure of localization accuracy or dataset-wide performance. Penn–Fudan was used to verify the app, not to train the model.</p></article></section>
+<section class="card pad block"><p class="eyebrow">03 / REPRODUCE</p><h2>Run the exact same image</h2><ol class="proseSteps"><li>Extract the archive. Open <code>PennFudanPed/PNGImages/FudanPed00001.png</code>.</li><li>Open the live workspace. Leave detection confidence at <strong>55%</strong> and area policy at <strong>Observe only</strong>.</li><li>Select <strong>Open image or video</strong>, choose the file, then press <strong>Start analysis</strong>.</li><li>Compare the reviewed count with <code>Annotation/FudanPed00001.txt</code>. Download the JSON if you want a record.</li></ol>
+<div class="links"><a class="cta" href="./demo.html">Open live workspace ↗</a><a class="buttonLink" href="./guide.html">See the full walkthrough</a></div></section>
+<section class="card pad block"><p class="eyebrow">04 / MODEL PROVENANCE</p><h2>What powers the prediction?</h2><p>The app uses pretrained COCO-SSD with Lite MobileNet V2 via TensorFlow.js. It displays person detections only. It does not retrain when you add a photo.</p><p class="caption">The original capstone explored weapon imagery separately. FlowLens does not use that dataset, its checkpoints, or any weapon-detection results. Its public verification is for people detection and the review workflow.</p>
+<div class="links"><a class="buttonLink" href="https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd">TensorFlow’s model documentation ↗</a><a class="buttonLink" href="https://cocodataset.org/">COCO dataset ↗</a></div></section>
+</main>
+<footer><div class="shell"><span>FlowLens · Vision Operations</span><a href="https://github.com/AUMANSH/FlowLens">Source on GitHub ↗</a></div></footer>
+</body></html>

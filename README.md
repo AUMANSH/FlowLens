@@ -2,6 +2,14 @@
 
 A browser-local computer vision app that makes a detection pipeline observable. Use a real image, local video, or opt-in camera. See the sampled frame, model output, review decision, and an exportable session log. No sample data is injected into the app.
 
+## Explore the live site
+
+[Overview](https://aumansh.github.io/FlowLens/) · [Live workspace](https://aumansh.github.io/FlowLens/demo.html) · [Dataset & results](https://aumansh.github.io/FlowLens/evidence.html) · [Run it step by step](https://aumansh.github.io/FlowLens/guide.html) · [How it works](https://aumansh.github.io/FlowLens/method.html)
+
+## Warehouse use case
+
+Review after-hours entrance footage alongside a door log. Follow the [warehouse setup guide](https://aumansh.github.io/FlowLens/guide.html#warehouse). Flags are queued for a human to review: the system does not identify people, classify weapons, verify authorization, or send alarms. The site does not claim pilot outcomes.
+
 ## Try it
 
 1. Open an image or video, or choose **Use camera**. Set your confidence preference before analysis.
@@ -27,7 +35,7 @@ The model and public JavaScript assets download from their providers. The app do
 ```bash
 python -m http.server 8000
 # Open http://localhost:8000
-node --test pipeline.test.mjs
+node --test *.test.mjs
 ```
 
 No build step. React renders the dashboard; small ES modules hold input handling, orchestration and reporting. Test fixtures validate the decision logic only, not real-world model accuracy. The vision runtime requires network access the first time it loads.

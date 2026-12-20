@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A short FlowLens walkthrough for image, video, or camera input and report export.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Run it step by step | FlowLens</title>
+<link rel="stylesheet" href="./style.css?release=frame-fit"><link rel="stylesheet" href="./pages.css?release=1">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="shell mast"><a class="brand" href="./index.html"><b aria-hidden="true">◉</b> FlowLens</a><nav aria-label="Main navigation"><a href="./index.html">Overview</a><a href="./demo.html">Live workspace</a><a href="./evidence.html">Dataset & results</a><a href="./guide.html" aria-current="page">Run it step by step</a><a href="./method.html">How it works</a></nav></div></header>
+<main id="main" class="shell story">
+<section class="pageIntro"><p class="eyebrow">RECRUITER WALKTHROUGH</p><h1>Run it step by step.</h1><p class="lede">Start with a real public image, then use your own footage to show how the same decisions are made live.</p></section>
+<section id="warehouse" class="card pad block"><p class="eyebrow">WAREHOUSE MODE</p><h2>Reconcile one entrance and one clip</h2>
+<ol class="proseSteps"><li>Choose a local after-hours entrance video you have permission to process. Select <strong>Warehouse access review</strong> under Area policy.</li>
+<li>Export the log for the same door and time span from your access system. Use the <a href="./access-log-template.json" download>JSON template</a>. Set the door name, the time span the export actually covers, and the time and outcome (<code>granted</code> or <code>denied</code>) of each event. Omit badge IDs and names. An empty event list means your log covers that time and genuinely contains no events; do not use it to represent a missing log.</li>
+<li>Enter the UTC recording start, including seconds and the trailing <code>Z</code>. Use the camera’s recording time, not the file upload time.</li>
+<li>Start analysis. A stable person count with no grant, a denial, or conflicting records in the covered time interval creates a review item. An uncovered time does not count as a no-grant result.</li>
+<li>Use the clip timestamp to review the footage. Set a disposition and export the session. Urgent is a manual status only; the app sends no alarms or notifications.</li></ol>
+<p class="caption">This is local, retrospective triage, not a live access-control integration. A matching grant does not say who was in the frame.</p><div class="links"><a class="cta" href="./demo.html">Open live workspace ↗</a></div></section>
+<ol class="walkthrough block">
+<li class="card pad"><h2>Choose a source</h2><p>Use <strong>Open image or video</strong> for a local file. For the reference example, get the file from the <a href="./evidence.html">Dataset &amp; results</a> page. Camera is optional and only starts after you allow it.</p></li>
+<li class="card pad"><h2>Start analysis</h2><p>Leave the confidence at 55% for a first run. The first usable frame can take longer while the model loads. You’ll see quality, model and review updates in the trace.</p></li>
+<li class="card pad"><h2>Explain the decision</h2><p>Show the boxes and the reviewed count. For video, the system samples frames and waits for three matching counts before publishing one. In Closed area mode, a positive reviewed count asks someone to check, not to assume an intrusion.</p></li>
+<li class="card pad"><h2>Export the session</h2><p>Press <strong>Stop</strong> if sampling is active, then <strong>Export JSON</strong>. The export contains counts, timings and decisions. It does not contain the source images.</p></li>
+</ol><section class="card pad block"><h2>If something doesn’t load</h2><p>Try a PNG or JPEG for images, or a browser-compatible video. Use a brighter scene if the quality gate skips frames. An internet connection is required to load the model assets.</p><div class="links"><a class="cta" href="./demo.html">Open live workspace ↗</a></div></section>
+</main>
+<footer><div class="shell"><span>FlowLens · Vision Operations</span><a href="https://github.com/AUMANSH/FlowLens">Source on GitHub ↗</a></div></footer>
+</body></html>

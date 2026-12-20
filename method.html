@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="FlowLens model architecture, frame quality, temporal review, and practical limitations.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>How it works | FlowLens</title>
+<link rel="stylesheet" href="./style.css?release=frame-fit"><link rel="stylesheet" href="./pages.css?release=1">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="shell mast"><a class="brand" href="./index.html"><b aria-hidden="true">◉</b> FlowLens</a><nav aria-label="Main navigation"><a href="./index.html">Overview</a><a href="./demo.html">Live workspace</a><a href="./evidence.html">Dataset & results</a><a href="./guide.html">Run it step by step</a><a href="./method.html" aria-current="page">How it works</a></nav></div></header>
+<main id="main" class="shell story">
+<section class="pageIntro"><p class="eyebrow">ARCHITECTURE / ENGINEERING NOTES</p><h1>How it works.</h1><p class="lede">The React workspace connects four components, with the model’s output kept separate from the decision about what to report.</p></section>
+<div class="evidenceGrid">
+<article class="card pad"><p class="eyebrow">01 / SOURCE</p><h2>Sample the input</h2><p>The browser reads a local file or an opted-in camera. Only one frame is processed at a time, and the latest annotated frame fits inside the preview without cropping.</p></article>
+<article class="card pad"><p class="eyebrow">02 / QUALITY</p><h2>Withhold poor frames</h2><p>Basic brightness and contrast checks can skip a frame before inference. These checks do not detect every failure mode, such as motion blur or occlusion.</p></article>
+<article class="card pad"><p class="eyebrow">03 / INFERENCE</p><h2>Find person candidates</h2><p>TensorFlow.js runs COCO-SSD locally. Only the person class and boxes above your confidence cutoff are shown. That score is not a calibrated probability.</p></article>
+<article class="card pad"><p class="eyebrow">04 / REVIEW</p><h2>Publish a count, or wait</h2><p>Video and camera require three matching sampled counts. An image has no temporal check. Results can still be wrong, even when successive samples agree.</p></article>
+</div><section class="card pad block"><h2>Door-log correlation and review</h2><p>Warehouse mode aligns a stable detection with the video start time and the sampled offset. It checks logs for the same door, refuses to draw conclusions when the export does not cover the comparison window, and groups nearby flags of the same kind. Reviewer dispositions stay local and travel with the session export. A grant is time context, not proof of identity or authorization.</p></section><section class="card pad block"><h2>Why this is separate from the capstone</h2><p>The capstone notebook explored a broader experimental scope, including weapon imagery. The web version deliberately focuses on a narrower, reproducible problem: confirm whether people are visible in a frame, document uncertainty, and let a human review the result.</p></section><section class="card pad block"><h2>What it does not do</h2><p>No face recognition, identity tracking, weapon detection, or claims about someone’s authorization or intent. There are no automated alerts. A closed-area review is a signal for a person to check, not a safety decision.</p><div class="links"><a class="buttonLink" href="./evidence.html">See the verification run</a><a class="buttonLink" href="https://github.com/AUMANSH/FlowLens">Read the source ↗</a></div></section>
+</main>
+<footer><div class="shell"><span>FlowLens · Vision Operations</span><a href="https://github.com/AUMANSH/FlowLens">Source on GitHub ↗</a></div></footer>
+</body></html>

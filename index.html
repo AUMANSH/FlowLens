@@ -1,19 +1,31 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Browser-local vision orchestration. Inspect real images, clips or a live camera with transparent quality and review decisions.">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="See how a real computer vision pipeline handles, reviews and reports on media in your browser.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://storage.googleapis.com https://tfhub.dev https://www.kaggle.com https://cdn.jsdelivr.net; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>FlowLens | Vision Operations</title>
-<link rel="stylesheet" href="./style.css?release=frame-fit">
-<script defer crossorigin="anonymous" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
-<script defer crossorigin="anonymous" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-</head>
-<body>
-<div id="root"><p class="fallback">Loading FlowLens. If this message stays, check access to the JavaScript CDN.</p></div>
-<noscript>FlowLens needs JavaScript for local inference.</noscript>
-<script type="module" src="./app.mjs?release=vision-v3"></script>
-</body>
-</html>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Overview | FlowLens</title>
+<link rel="stylesheet" href="./style.css?release=frame-fit"><link rel="stylesheet" href="./pages.css?release=1">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="shell mast"><a class="brand" href="./index.html"><b aria-hidden="true">◉</b> FlowLens</a><nav aria-label="Main navigation"><a href="./index.html" aria-current="page">Overview</a><a href="./demo.html">Live workspace</a><a href="./evidence.html">Dataset & results</a><a href="./guide.html">Run it step by step</a><a href="./method.html">How it works</a></nav></div></header>
+<main id="main" class="shell story">
+<section class="opening">
+<div><p class="eyebrow">BROWSER-LOCAL VISION WORKBENCH</p><h1>Find the warehouse entry worth reviewing.</h1>
+<p class="lede">Pair after-hours entrance footage with the corresponding door log. FlowLens points a reviewer to entries with missing or conflicting access evidence, without uploading the footage.</p>
+<div class="links"><a class="cta" href="./demo.html">Open live workspace <span aria-hidden="true">↗</span></a><a class="buttonLink" href="./guide.html#warehouse">Follow the warehouse demo</a></div>
+<p class="caption">No sign-in · No media uploads · Pretrained model</p></div>
+<aside class="blueprint card" aria-label="Processing stages"><p class="eyebrow">THE DECISION TRACE</p>
+<ol class="diagram"><li><span>01</span><div><strong>Source</strong><small>Your camera, clip, or photo</small></div></li>
+<li><span>02</span><div><strong>Quality gate</strong><small>Reject frames too dark, bright, or flat</small></div></li>
+<li><span>03</span><div><strong>Vision model</strong><small>Detect people and draw local overlays</small></div></li>
+<li><span>04</span><div><strong>Review and export</strong><small>Record the count or why it was withheld</small></div></li></ol></aside></section>
+<section class="card pad block"><p class="eyebrow">BUSINESS USE CASE</p><h2>Less footage to review. Clear reasons to act.</h2><p>A warehouse security lead uses the queue to prioritize after-hours review rather than watch an entire shift. The operator can dismiss an item, mark it reviewed, or mark it urgent based on what they see. Pilot success should be measured against a human-labeled shift: false reviews per camera-shift, missed events, and time to disposition. This prototype does not yet measure business savings.</p></section><section class="block"><div class="sectionHead"><p class="eyebrow">START HERE</p><h2>Choose a path</h2></div>
+<div class="tiles">
+<a class="tile card" href="./evidence.html"><span class="tileTag">01 / EVIDENCE</span><h3>Run the real example</h3><p>Download the original Penn–Fudan sample and compare detections with the human annotations.</p><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="tile card" href="./guide.html"><span class="tileTag">02 / WALKTHROUGH</span><h3>Demo it in three minutes</h3><p>Follow the steps from picking a file to exporting the decision log.</p><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="tile card" href="./method.html"><span class="tileTag">03 / ARCHITECTURE</span><h3>Inspect the decisions</h3><p>See where model inference ends, where review begins, and what the system can’t infer.</p><span class="arrow" aria-hidden="true">↗</span></a>
+</div></section>
+</main>
+<footer><div class="shell"><span>FlowLens · Vision Operations</span><a href="https://github.com/AUMANSH/FlowLens">Source on GitHub ↗</a></div></footer>
+</body></html>

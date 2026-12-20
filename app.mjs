@@ -1,4 +1,5 @@
 import {inspectFrame,orchestrate,accessDecision} from './pipeline.mjs';
+import {utc,parseAccessLog,correlate,queueReview} from './access.mjs?release=warehouse';
 const {createElement:h,useEffect,useRef,useState}=window.React;
 const steps=['Source agent','Quality gate','Vision model','Review agent'];
 const roles=['Samples only the selected source.','Blocks frames that cannot be read reliably.','Runs the COCO-SSD detector on this device.','Waits for agreement before publishing a live count.'];
@@ -26,6 +27,8 @@ const blank=()=>Object.fromEntries(steps.map((s,i)=>[s,{state:'idle',detail:role
 function App(){
   const [source,setSource]=useState(''), [running,setRunning]=useState(false),[pending,setPending]=useState(false),[threshold,setThreshold]=useState(.55),[area,setArea]=useState("observe");
   const [status,setStatus]=useState('Choose an image, video, or camera to begin.'),[agents,setAgents]=useState(blank);
+  const [accessLog,setAccessLog]=useState(null),[startUtc,setStartUtc]=useState(''),[logNote,setLogNote]=useState('No access log loaded.'),[incidents,setIncidents]=useState([]);
+  const logVersion=useRef(0);
   const [rows,setRows]=useState([]),[stats,setStats]=useState({frames:0,ready:0,review:0,skipped:0}),[last,setLast]=useState(null);
   const video=useRef(),img=useRef(),overlay=useRef(),file=useRef(),stream=useRef(null),url=useRef(null),epoch=useRef(0),busy=useRef(false),timer=useRef(null),recent=useRef([]),lastTime=useRef(-1);
   function halt(){
@@ -36,6 +39,7 @@ function App(){
   function clear(){
     halt(); if(url.current)URL.revokeObjectURL(url.current);url.current=null;
     recent.current=[];lastTime.current=-1;setSource('');setRows([]);setLast(null);setAgents(blank());
+    logVersion.current++;setAccessLog(null);setStartUtc('');setLogNote('No access log loaded.');setIncidents([]);
     setStats({frames:0,ready:0,review:0,skipped:0});setStatus('Choose an image, video, or camera to begin.');
     if(file.current)file.current.value=''; if(overlay.current)overlay.current.width=0;
   }
@@ -60,6 +64,7 @@ function App(){
     if(kind==='video')lastTime.current=el.currentTime;
     busy.current=true;
     try{
+      const offset=kind==='video'?el.currentTime:null;
       const canvas=document.createElement('canvas'),scale=Math.min(1,768/Math.max(w,ht));
       canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(ht*scale));
       canvas.getContext('2d').drawImage(el,0,0,canvas.width,canvas.height);
@@ -74,7 +79,10 @@ function App(){
         emit:(...args)=>{if(current())show(...args);}});
       if(!current())return;
       recent.current=result.history;paint(canvas,result);
-      const item={time:new Date().toISOString(),source:kind,state:result.kind,observed:result.count??null,published:result.kind==='ready'?result.count:null,ms:result.ms??null,reason:result.quality.reason,accessReview:accessDecision(result.kind,result.count,area)};
+      const epochAt=area==='warehouse'&&offset!==null?utc(startUtc)+Math.round(offset*1000):null;
+      const access=area==='warehouse'?correlate(accessLog,epochAt,result.count,result.kind):null;
+      if(access?.state==='review')setIncidents(prev=>queueReview(prev,access,epochAt,offset,result.count));
+      const item={time:new Date().toISOString(),source:kind,state:result.kind,observed:result.count??null,published:result.kind==='ready'?result.count:null,ms:result.ms??null,reason:result.quality.reason,accessReview:access?.label??accessDecision(result.kind,result.count,area),accessState:access?.state??null,clipOffsetSeconds:offset,sourceTime:epochAt===null?null:new Date(epochAt).toISOString()};
       setRows(prev=>[...prev,item].slice(-180));
       setStats(s=>({...s,frames:s.frames+1,[result.kind]:s[result.kind]+1}));
       setLast(item);setStatus(result.kind==='skipped'?result.quality.reason:'Analysis running on this device.');
@@ -86,6 +94,10 @@ function App(){
   const kl=kind=>kind==='image'?125:525;
   async function start(kind){
     if(!kind||running||pending)return;
+    if(area==='warehouse'){
+      if(kind!=='video'||!accessLog){setStatus('Warehouse review needs a local video and a door-access log.');return;}
+      try{utc(startUtc);}catch(error){setStatus(error.message);return;}
+    }
     const token=++epoch.current;setPending(true);recent.current=[];lastTime.current=-1;
     try{
       if(kind==='camera'){
@@ -93,6 +105,10 @@ function App(){
         const cam=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:540}},audio:false});
         if(epoch.current!==token){cam.getTracks().forEach(t=>t.stop());return;}
         stream.current=cam;video.current.srcObject=cam;
+      }
+      if(kind==='video'&&area==='warehouse'){
+        setStatus('Loading the model before clip playback.');
+        await model(); if(epoch.current!==token)return;
       }
       if(kind!=='image'){if(kind==='video'&&video.current.ended)video.current.currentTime=0;await video.current.play();}
       if(epoch.current!==token)return;
@@ -109,20 +125,33 @@ function App(){
     setStatus(`${kind==='image'?'Image':'Video'} loaded. Press Start analysis.`);
   }
   function selectCamera(){clear();setSource('camera');video.current.removeAttribute('src');setStatus('Press Start analysis to request camera access.');}
+  async function loadLog(f){
+    if(!f)return;
+    const current=++logVersion.current;setAccessLog(null);
+    try{
+      if(f.size>1000000)throw Error('Use a JSON log under 1 MB.');
+      const log=parseAccessLog(await f.text());
+      if(current!==logVersion.current)return;
+      setAccessLog(log);setLogNote(`${log.door}: ${log.events.length} access record(s) loaded locally.`);
+    }catch(error){if(current===logVersion.current)setLogNote(`Log not loaded: ${error.message}`);}
+  }
+  function setDisposition(id,disposition){
+    setIncidents(items=>items.map(item=>item.id===id?{...item,disposition,reviewedAt:new Date().toISOString()}:item));
+  }
   function stop(){halt();recent.current=[];setStatus('Analysis stopped. No new frames are captured.');}
   function downloadable(){
-    const fileUrl=URL.createObjectURL(new Blob([JSON.stringify({version:1,threshold,area,stats,samples:rows},null,2)],{type:'application/json'}));
+    const fileUrl=URL.createObjectURL(new Blob([JSON.stringify({version:2,threshold,area,stats,logContext:accessLog?{door:accessLog.door,coverageStart:new Date(accessLog.start).toISOString(),coverageEnd:new Date(accessLog.end).toISOString()}:null,reviewQueue:incidents,samples:rows},null,2)],{type:'application/json'}));
     const a=document.createElement('a');a.href=fileUrl;a.download='flowlens-session.json';a.click();setTimeout(()=>URL.revokeObjectURL(fileUrl),1000);
   }
   const points=rows.slice(-45),max=Math.max(1,...points.map(x=>x.observed??0));
   return h(React.Fragment,null,
     h('a',{className:'skip',href:'#workspace'},'Skip to workspace'),
-    h('header',null,h('div',{className:'shell mast'},h('a',{href:'#top',className:'brand'},h('b',null,'◉'),' FlowLens'),h('nav',{'aria-label':'Site'},h('a',{href:'#workspace'},'Workspace'),h('a',{href:'#session'},'Session log'),h('a',{href:'#method'},'Method')))),
+    h('header',null,h('div',{className:'shell mast'},h('a',{href:'./index.html',className:'brand'},h('b',{'aria-hidden':true},'◉'),' FlowLens'),h('nav',{'aria-label':'Main navigation'},[['Overview','index.html'],['Live workspace','demo.html'],['Dataset & results','evidence.html'],['Run it step by step','guide.html'],['How it works','method.html']].map(([name,file])=>h('a',{key:file,href:'./'+file,'aria-current':file==='demo.html'?'page':undefined},name))))),
     h('main',{className:'shell',id:'top'},
       h('section',{className:'hero'},h('p',{className:'eyebrow'},'COMPUTER VISION / LOCAL WORKSPACE'),
         h('h1',null,'See what the model sees.'),
         h('p',{className:'lede'},'Analyze footage on your device and follow each decision, from frame quality to a count you can review.')),
-      h('section',{className:'controls',id:'workspace','aria-label':'Analysis controls'},
+      h('div',{className:'workspaceJump'},h('a',{href:'#workspace'},'Analysis controls'),h('a',{href:'#session'},'Session log & export')),h('section',{className:'controls',id:'workspace','aria-label':'Analysis controls'},
         h('div',{className:'actions'},
           h('input',{ref:file,type:'file',accept:'image/*,video/*',hidden:true,onChange:e=>choose(e.target.files[0])}),
           h('button',{onClick:()=>file.current.click()},'Open image or video'),
@@ -131,8 +160,20 @@ function App(){
           h('button',{onClick:stop,disabled:!running&&!pending},'Stop'),
           h('button',{onClick:clear,disabled:!source&&!rows.length},'Clear')),
         h('label',{className:'threshold'},'Detection confidence ',h('strong',null,Math.round(threshold*100)+'%'),h('input',{type:'range',min:.25,max:.9,step:.05,value:threshold,disabled:running||pending||rows.length>0,onChange:e=>setThreshold(Number(e.target.value))})),
-        h('label',{className:'threshold'},'Area policy ',h('select',{value:area,disabled:running||pending||rows.length>0,onChange:e=>setArea(e.target.value)},h('option',{value:'observe'},'Observe only'),h('option',{value:'closed'},'Closed area'))),
+        h('label',{className:'threshold'},'Area policy ',h('select',{value:area,disabled:running||pending||rows.length>0,onChange:e=>setArea(e.target.value)},h('option',{value:'observe'},'Observe only'),h('option',{value:'closed'},'Closed area'),h('option',{value:'warehouse'},'Warehouse access review'))),
         h('p',{role:'status',className:'status'},status)),
+      area==='warehouse'&&h('section',{className:'card warehouseConfig','aria-label':'Warehouse review setup'},
+        h('div',null,h('h2',null,'Match footage with a door log'),h('p',null,'Choose a video first, then a log from that door. No names or badge IDs needed.')),
+        h('div',{className:'warehouseFields'},
+          h('label',null,'Door-access JSON',h('input',{type:'file',accept:'.json,application/json',disabled:running||pending||rows.length>0,onChange:e=>loadLog(e.target.files[0])})),
+          h('label',null,'Clip start time (UTC)',h('input',{type:'text',placeholder:'YYYY-MM-DDTHH:MM:SSZ',value:startUtc,onChange:e=>setStartUtc(e.target.value),disabled:running||pending||rows.length>0}))),
+        h('p',{role:'status'},logNote),h('a',{href:'./guide.html#warehouse'},'Open log setup instructions ↗')),
+      area==='warehouse'&&h('section',{className:'card warehouseConfig','aria-label':'Warehouse review queue'},
+        h('h2',null,'Human review queue'),
+        h('p',null,incidents.length?`${incidents.filter(i=>i.disposition==='pending').length} pending · ${incidents.length} total retained`:'No review items yet. Stable detections with missing or conflicting access records appear here.'),
+        incidents.length>0&&h('ol',{className:'queueList'},incidents.slice().reverse().map(i=>h('li',{key:i.id},
+          h('div',null,h('strong',null,i.reason),h('p',null,`Clip at ${i.offset.toFixed(1)} s · ${i.samples} sample(s) · peak ${i.peakPeople}`),h('p',null,`Recorded ${new Date(i.firstAt).toISOString()} · door ${accessLog?.door??'unknown'}`)),
+          h('label',null,'Disposition ',h('select',{value:i.disposition,onChange:e=>setDisposition(i.id,e.target.value)},h('option',{value:'pending'},'Pending'),h('option',{value:'dismissed'},'Dismissed'),h('option',{value:'reviewed'},'Reviewed'),h('option',{value:'urgent'},'Urgent · manual'))))))),
       h('div',{className:'workspace'},
         h('section',{className:'card viewer','aria-label':'Frame preview'},
           h('div',{className:'cardHead'},h('h2',null,'Frame preview'),h('span',null,source?source==='camera'?'Live camera':source==='video'?'Local video':'Local image':'No source selected')),
