@@ -39,7 +39,7 @@ A standalone follow-on to [Major Project 1](https://github.com/AUMANSH/MAJOR-PRO
 - [TensorFlow.js COCO-SSD](https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd)
 - [COCO dataset](https://cocodataset.org/)
 
-The bundled TensorFlow.js runtime is Apache-2.0. The distributed 4.22.0 bundle is unchanged except for one global-object fallback replaced by `globalThis`, so the site's script policy can continue to block `eval`. See [TensorFlow-LICENSE.txt](TensorFlow-LICENSE.txt).
+The bundled TensorFlow.js runtime is Apache-2.0. The distributed 4.22.0 bundle is unchanged except for two compatibility fallbacks using `globalThis` instead of dynamic evaluation, so the site's script policy can continue to block `eval`. See [TensorFlow-LICENSE.txt](TensorFlow-LICENSE.txt).
 
 [Launch the live FlowLens demo](https://aumansh.github.io/FlowLens/)
 
