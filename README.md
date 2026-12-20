@@ -38,3 +38,8 @@ A standalone follow-on to [Major Project 1](https://github.com/AUMANSH/MAJOR-PRO
 
 - [TensorFlow.js COCO-SSD](https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd)
 - [COCO dataset](https://cocodataset.org/)
+
+
+[Launch the live FlowLens demo](https://aumansh.github.io/FlowLens/)
+
+**Project by Aumansh Vijayendra Gupta.**
