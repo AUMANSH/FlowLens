@@ -15,7 +15,7 @@ function script(url,global,hash){
 }
 function model(){
   if(!loaded)loaded=(async()=>{
-    await script('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js','tf','vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre');
+    await script('./tensorflow-4.22.0.csp.min.js','tf','wnKSUW3mlv3//eqn6tRLFtwDQf2Pj/ZBqyoAx+Sj5He9upPOyvgcx0NRAZOxyaQI');
     await script('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js','cocoSsd','7qLdgfEQyO9ZQi9ArRHigK+IBto4XPk468jAqc+fnsXaZIcMAhQeLwzggRK7aESl');
     await window.tf.ready();
     return window.cocoSsd.load({base:'lite_mobilenet_v2'});
